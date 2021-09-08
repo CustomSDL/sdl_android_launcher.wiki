@@ -4,18 +4,15 @@
 2. Create empty folder for 3rd party libraries: `/home/<usr_name>/android_3rd_party_libs`
 3. Open .bashrc (depending on terminal you are using) in your home folder and add a new function with all your specific paths:
 
-`function start_android_studio {`
-
-  `export ORG_GRADLE_NDK_DIR=/home/<usr_name>/Android/Sdk/ndk/21.0.6113669`
-
-  `export THIRD_PARTY_INSTALL_PREFIX=/home/<usr_name>/android_3rd_party_libs`
-
-  `export THIRD_PARTY_INSTALL_PREFIX_ARCH=/home/<usr_name>/android_3rd_party_libs`
-
-  `export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$THIRD_PARTY_INSTALL_PREFIX/lib`
-
-  `/home/<path-to-android-studio>/android-studio/bin/studio.sh`
-`}`
+```
+function start_android_studio {
+  export ORG_GRADLE_NDK_DIR=/home/<usr_name>/Android/Sdk/ndk/21.0.6113669
+  export THIRD_PARTY_INSTALL_PREFIX=/home/<usr_name>/android_3rd_party_libs
+  export THIRD_PARTY_INSTALL_PREFIX_ARCH=/home/<usr_name>/android_3rd_party_libs
+  export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$THIRD_PARTY_INSTALL_PREFIX/lib
+  /home/<path-to-android-studio>/android-studio/bin/studio.sh
+}
+```
 
 Note, that this is a one-time action. No need to do it every time.
 
@@ -24,6 +21,25 @@ Note, that this is a one-time action. No need to do it every time.
 5. Open terminal and type `start_android_studio`
 
 6. At this point, your Android Studio will be opened with the all required environment variables set, so gradle will be able to forward them to cmake.
+
+
+## How to clone Android SDL project properly
+1. Clone `sdl_android_launcher` project to your local folder:
+```
+git clone https://github.com/CustomSDL/sdl_android_launcher.git
+```
+
+2. Change directory to the clonned folder and checkout POC branch:
+```
+git checkout feature/android_sdl_port_poc
+```
+
+3. Recursively download and update all project submodules at this point:
+```
+git submodule update --init --recursive
+```
+
+4. Project is ready to work
 
 
 ## How to build Android APK
