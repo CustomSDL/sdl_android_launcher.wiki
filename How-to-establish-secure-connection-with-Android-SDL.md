@@ -19,6 +19,23 @@ Build and deploy it to your emulator at this step.
 
 ![security_folder](images/security_folder.png)
 
+8.1. In a terminal, connect to the same emulator shell using [ADB tool](https://developer.android.com/studio/command-line/adb):
+```
+adb shell
+```
+
+8.2. Navigate to the security folder from step 8 (for example):
+```
+cd /data/user/0/org.luxoft.sdl_core/files/security/
+```
+
+8.3. Reset the [security context](https://fedoraproject.org/wiki/Security_context#:~:text=A%20security%20context%2C%20or%20security,given%20resource%20should%20be%20accessed.) for all uploaded files:
+```
+restorecon -v -R *
+```
+
+8.4 Exit from shell by pressing Ctrl+D
+
 9. Start SDL and connect it to HMI according to corresponding [guide](https://github.com/CustomSDL/sdl_android_launcher/wiki/How-to-connect-HMI-from-host-machine-to-Android-SDL).
 
 10. Copy file "spt_credential.pem" from your mobile_crt folder to your device with SPT (for example to SD card)
