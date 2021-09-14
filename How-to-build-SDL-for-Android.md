@@ -47,10 +47,20 @@ git submodule update --init --recursive
 
 ![project_structure](images/project_structure.png)
 
-2. Run Gradle (`File` --> `Sync Project with Gradle Files`)
+2. In the bottom left corner, select tab "Build Variants", and chose "Active Build Variant" and "Active ABI" which fits your test device architecture best. The following options are available:
 
-3. Make project as usual (`Build` --> `Make Project`)
+| Build Variant       | Available ABIs                      | Comment                             |
+| ------------------- | ----------------------------------  | ----------------------------------  |
+| x86_64              | x86_64                              | Used mostly in Android emulators   |
+| x86                 | x86                                 | Used mostly in Android Automotive emulators and in some physical devices |
+| armeabi_v7a         | armeabi_v7a                         | Used mostly in physical devices |
+| arm64_v8a           | arm64_v8a                           | Used mostly in physical devices |
+| universal_build     | x86_64, x86, armeabi_v7a, arm64_v8a | Very large APK, but supported by almost any Android device and emulator |
 
-4. Run custom task `_buildFullSdlApk` to add all necessary shared libraries to bundle:
+3. Run Gradle (`File` --> `Sync Project with Gradle Files`)
+
+4. Make project as usual (`Build` --> `Make Project`)
+
+5. Run custom task `_buildFullSdlApk` to add all necessary shared libraries to bundle:
 
 ![custom_task](images/android_custom_task.png)
