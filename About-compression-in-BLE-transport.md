@@ -12,7 +12,7 @@ Thus, a separate data packet looks like this
 Accordingly, on the receiving side (`BluetoothLongReader`), information about whether the data has been compressed is read from the packet header. And if they were compressed, then the message will be decompressed.
 
 
-Tools for compressing and decompressing data are provided in the `CompressionUtil` class in the `byte [] compress (byte [] data)` and `decompress (byte [] data) methods`, respectively.
+Tools for compressing and decompressing data are provided in the `CompressionUtil` class in the `byte [] compress (byte [] data)` and `decompress (byte [] data)` methods, respectively.
 For these operations, the library implemented in the android SDK `ZLIB` is used, which made it possible for us not to import additional libraries into the project.
 
 The same implementation is provided in the SPT application for tests of sending and receiving data.
