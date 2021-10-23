@@ -1,0 +1,47 @@
+title Sequence of BT message exchange
+
+
+participant [Java] Main_Activity
+participant [Mobile] App
+
+participant [Java] ClassicBtHandler
+
+participant [Java] CommunicationService
+participant [Java] JavaToNativeAdapter
+participant [Java] IpcSender
+
+participant [Java] IpcReceiver
+
+participant [SDL] IpcSender
+
+participant [SDL] IpcReceiver
+participant [SDL] AndroidSocketConnection
+participant [SDL] AndroidTransportAdapter
+
+
+note over [Java] Main_Activity: Initial sequence was performed
+note over [Java] Main_Activity: BT connection sequence was performed
+
+
+[Mobile] App ->[Java] ClassicBtHandler: Sends StartService(7) control frame
+[Java] ClassicBtHandler -> [Java] ClassicBtHandler: InputStream.read(value)
+[Java] ClassicBtHandler ->[Java] CommunicationService: Broadcast(ON_MOBILE_MESSAGE_RECEIVED)
+
+[Java] CommunicationService ->[Java] JavaToNativeAdapter: ForwardMessageToNative(message)
+[Java] JavaToNativeAdapter ->[Java] IpcSender: Write()
+[Java] IpcSender ->[SDL] IpcReceiver: Write()
+[SDL] IpcReceiver ->[SDL] AndroidSocketConnection: ProcessMessage()
+[SDL] AndroidSocketConnection ->[SDL] AndroidTransportAdapter: DataReceiveDone()
+note over [SDL] AndroidTransportAdapter: Handles control frame and sends ACK/NACK back
+
+
+[SDL] AndroidTransportAdapter ->[SDL] AndroidSocketConnection: SendData(message)
+[SDL] AndroidSocketConnection ->[SDL] IpcSender: Send(message)
+[SDL] IpcSender ->[Java] IpcReceiver: write()
+
+[Java] IpcReceiver ->[Java] CommunicationService: OnMessageReceived(message)
+[Java] CommunicationService ->[Java] ClassicBtHandler: writeMessage()
+
+[Java] ClassicBtHandler ->[Mobile] App: OutputStream.write()
+note over [Mobile] App: Receives and handles the response
+note over [Mobile] App: Sends next message...

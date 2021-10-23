@@ -1,0 +1,37 @@
+title Sequence of final SDL <-> Launcher closure
+
+
+note over [Java] Main_Activity: User clicks Stop SDL
+
+[Java] Main_Activity ->[Java] CommunicationService: Broadcast(ACTION_STOP_TRANSPORT)
+note over [Java] CommunicationService: Performs BLE/BT closure sequence
+
+[Java] CommunicationService ->[Java] JavaToNativeAdapter: setStopThread()
+[Java] JavaToNativeAdapter ->[Java] IpcReceiver: Disconnect()
+note over [Java] IpcReceiver: Breaks reading loop
+
+[Java] JavaToNativeAdapter ->[Java] IpcSender: Disconnect()
+note over [Java] IpcSender: Closes the socket
+
+[Java] JavaToNativeAdapter ->[Java] ControlIpcSender: Disconnect()
+note over [Java] ControlIpcSender: Closes the socket
+note over [Java] JavaToNativeAdapter: Stops internal Handler
+
+
+[Java] Main_Activity -> [Java] SdlLauncherService: StartService(ACTION_SDL_SERVICE_STOP)
+[Java] SdlLauncherService->[SDL] Core:Sends terminate signal and join
+
+[SDL] Core->[SDL] AndroidTransportAdapter:Stop BLE Adapter
+[SDL] AndroidTransportAdapter->[SDL] ControlIpcReceiver: Stop BLE Receiver
+note over [SDL] ControlIpcReceiver: Closes receiver thread and socket
+
+[SDL] Core->[SDL] AndroidTransportAdapter:Stop BT Adapter
+[SDL] AndroidTransportAdapter->[SDL] ControlIpcReceiver: Stop BT Receiver
+note over [SDL] ControlIpcReceiver: Closes receiver thread and socket
+
+note over [SDL] Core: SDL core is stopped
+
+[Java] SdlLauncherService->[Java] Main_Activity:Broadcast(ON_SDL_SERVICE_STOPPED)
+note over [Java] Main_Activity: Enables/disables start/stop buttons
+
+[Java] SdlLauncherService -> [Java] SdlLauncherService: stopSelf()

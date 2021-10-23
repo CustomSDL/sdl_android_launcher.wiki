@@ -1,0 +1,67 @@
+title Sequence of BLE connection closure
+
+participant [Java] Main_Activity
+participant [Mobile] App
+
+participant [Java] CommunicationService
+participant [Java] BleHandler
+participant [Java] BluetoothLongReader
+participant [Java] BluetoothLongWriter
+participant [Java] JavaToNativeAdapter
+participant [Java] ControlIpcSender
+participant [Java] IpcSender
+
+participant [Java] IpcReceiver
+
+participant [SDL] ControlIpcReceiver
+
+
+participant [SDL] IpcReceiver
+
+participant [SDL] IpcSender
+
+participant [SDL] AndroidTransportAdapter
+participant [SDL] AndroidSocketConnection
+
+
+note over [Java] Main_Activity: BLE connection is established
+note over [Java] Main_Activity: User clicks Stop BLE
+
+
+[Java] Main_Activity -> [Java] CommunicationService: Broadcast(ACTION_STOP_TRANSPORT)
+
+[Java] CommunicationService -> [Java] BleHandler: disconnect()
+note over [Java] BleHandler: Removes callbacks and cancels active connections
+
+[Java] BleHandler -> [Mobile] App: onDisconnectedPeripheral()
+note over [Java] BleHandler: Generates ON_DEVICE_DISCONNECTED message
+[Java] BleHandler ->[Java] CommunicationService: Broadcast(ON_MOBILE_CONTROL_MESSAGE_RECEIVED)
+
+[Java] CommunicationService -> [Java] JavaToNativeAdapter: SendControlMessageToNative 
+
+[Java] JavaToNativeAdapter ->[Java] ControlIpcSender: Write()
+
+[Java] ControlIpcSender ->[SDL] ControlIpcReceiver: Write()
+[SDL] ControlIpcReceiver ->[SDL] AndroidTransportAdapter: DisconnectDone()
+
+
+[SDL] AndroidTransportAdapter -> [SDL] AndroidSocketConnection: Disconnect()
+[SDL] AndroidSocketConnection -> [SDL] IpcSender: Stop()
+note over [SDL] IpcSender: Stops sending thread and closes socket
+
+[SDL] AndroidSocketConnection -> [SDL] IpcReceiver: Stop()
+note over [SDL] IpcReceiver: Stops receiving thread and closes socket
+
+
+[Java] CommunicationService -> [Java] JavaToNativeAdapter: CloseConnectionWithNative 
+[Java] JavaToNativeAdapter ->[Java] IpcReceiver: Disconnect()
+note over [Java] IpcReceiver: Stops receiving thread and closes socket
+
+[Java] JavaToNativeAdapter ->[Java] IpcSender: Disconnect()
+note over [Java] IpcSender: Stops sending thread and closes socket
+
+[Java] BleHandler ->[Java] BluetoothLongReader: resetBuffer()
+[Java] BleHandler ->[Java] BluetoothLongWriter: resetBuffer()
+
+
+note over [Java] BleHandler: Handler is now disonnected from device

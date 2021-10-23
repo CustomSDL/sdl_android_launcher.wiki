@@ -1,0 +1,92 @@
+title Sequence of BLE connection
+
+participant [Java] Main_Activity
+participant [Mobile] App
+
+participant [Java] CommunicationService
+participant [Java] BleHandler
+participant [Java] BluetoothLongReader
+participant [Java] BluetoothLongWriter
+participant [Java] JavaToNativeAdapter
+participant [Java] ControlIpcSender
+participant [Java] IpcSender
+
+participant [Java] IpcReceiver
+
+participant [SDL] ControlIpcReceiver
+
+
+participant [SDL] IpcReceiver
+
+participant [SDL] IpcSender
+
+participant [SDL] AndroidTransportAdapter
+participant [SDL] AndroidSocketConnection
+
+
+note over [Java] Main_Activity: Initial sequence was performed
+note over [Java] Main_Activity: User clicks Start BLE
+
+
+[Java] Main_Activity -> [Java] CommunicationService: Broadcast(ACTION_START_BLE)
+
+[Java] CommunicationService -> [Java] BleHandler: Init
+[Java] BleHandler -> [Java] BluetoothLongReader: Set Callback
+[Java] BleHandler -> [Java] BluetoothLongWriter: Set Callback
+
+[Java] CommunicationService -> [Java] CommunicationService: Broadcast(ACTION_SCAN)
+
+[Java] CommunicationService ->[Java] BleHandler: connect()
+note over [Java] BleHandler: Searches for SDL-compatible peripherals
+
+[Java] CommunicationService ->[Java] Main_Activity: Broadcast(ON_DEVICE_SCAN_STARTED)
+note over [Java] Main_Activity: Shows message about started scanning
+
+note over [Mobile] App: Advertises BLE service
+[Java] BleHandler -> [Mobile] App : Discovers and connects
+
+[Mobile] App -> [Java] BleHandler: onConnectedPeripheral(device)
+note over [Java] BleHandler: Generates ON_DEVICE_CONNECTED control message
+[Java] BleHandler ->[Java] CommunicationService: Broadcast(ON_MOBILE_CONTROL_MESSAGE_RECEIVED)
+
+[Java] CommunicationService -> [Java] JavaToNativeAdapter: SendControlMessageToNative 
+
+[Java] JavaToNativeAdapter ->[Java] ControlIpcSender: Write()
+
+[Java] ControlIpcSender ->[SDL] ControlIpcReceiver: Write()
+[SDL] ControlIpcReceiver ->[SDL] AndroidTransportAdapter: SearchDeviceDone()
+
+[SDL] AndroidTransportAdapter -> [SDL] AndroidSocketConnection: Start()
+[SDL] AndroidSocketConnection -> [SDL] IpcReceiver: Run()
+[SDL] IpcReceiver -> [SDL] IpcReceiver: accept()
+
+[SDL] AndroidSocketConnection -> [SDL] IpcSender: Run()
+[SDL] IpcSender -> [Java] IpcReceiver: TryToConnect()
+
+
+
+
+[Mobile] App -> [Java] BleHandler: onServicesDiscovered()
+[Java] BleHandler -> [Mobile] App: Request preferred MTU
+[Java] BleHandler -> [Mobile] App: Subscribe on characteristic updates
+
+[Java] BleHandler ->[Java] CommunicationService: ON_PERIPHERAL_READY
+[Java] CommunicationService ->[Java] JavaToNativeAdapter: EstablishConnectionWithNative()
+[Java] JavaToNativeAdapter ->[Java] IpcReceiver: Connect()
+[Java] IpcReceiver -> [Java] IpcReceiver: accept()
+note over [Java] IpcReceiver: Now [SDL] IpcSender client can connect here
+
+[Java] JavaToNativeAdapter ->[Java] IpcSender: Connect()
+[Java] IpcSender ->[SDL] IpcReceiver: TryToConnect()
+note over [SDL] IpcReceiver: Now [Java] IpcSender client can connect here
+
+[Java] JavaToNativeAdapter ->[Java] CommunicationService: Broadcast(ON_NATIVE_READY)
+[Java] CommunicationService ->[Java] JavaToNativeAdapter: ReadMessageFromNative(callback)
+[Java] JavaToNativeAdapter ->[Java] IpcReceiver: Read(callback)
+note over [Java] IpcReceiver: Now receiver has a messages forwarding callback
+
+
+[Mobile] App -> [Java] BleHandler: onMtuChanged()
+[Java] BleHandler ->[Java] BluetoothLongReader: setMtu(value)
+[Java] BleHandler ->[Java] BluetoothLongWriter: setMtu(value)
+note over [Java] BleHandler: Handler is ready to work with mobile

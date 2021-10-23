@@ -1,0 +1,61 @@
+title Sequence of Classic BT connection closure
+
+participant [Java] Main_Activity
+participant [Mobile] App
+
+participant [Java] CommunicationService
+participant [Java] ClassicBtHandler
+participant [Java] JavaToNativeAdapter
+participant [Java] ControlIpcSender
+participant [Java] IpcSender
+participant [Java] IpcReceiver
+
+participant [SDL] ControlIpcReceiver
+
+participant [SDL] IpcReceiver
+participant [SDL] IpcSender
+
+participant [SDL] AndroidTransportAdapter
+participant [SDL] AndroidSocketConnection
+
+
+note over [Java] Main_Activity: BT connection is established
+note over [Java] Main_Activity: User clicks Stop BT
+
+
+[Java] Main_Activity -> [Java] CommunicationService: Broadcast(ACTION_STOP_TRANSPORT)
+
+[Java] CommunicationService -> [Java] ClassicBtHandler: disconnect()
+note over [Java] ClassicBtHandler: State = NONE
+note over [Java] ClassicBtHandler: Cancels discovery and disconnects active device
+
+
+[Java] ClassicBtHandler -> [Mobile] App: Disconnects the app
+note over [Java] ClassicBtHandler: Generates ON_DEVICE_DISCONNECTED message
+[Java] ClassicBtHandler ->[Java] CommunicationService: Broadcast(ON_MOBILE_CONTROL_MESSAGE_RECEIVED)
+
+[Java] CommunicationService -> [Java] JavaToNativeAdapter: SendControlMessageToNative 
+
+[Java] JavaToNativeAdapter ->[Java] ControlIpcSender: Write()
+
+[Java] ControlIpcSender ->[SDL] ControlIpcReceiver: Write()
+[SDL] ControlIpcReceiver ->[SDL] AndroidTransportAdapter: DisconnectDone()
+
+
+[SDL] AndroidTransportAdapter -> [SDL] AndroidSocketConnection: Disconnect()
+[SDL] AndroidSocketConnection -> [SDL] IpcSender: Stop()
+note over [SDL] IpcSender: Stops sending thread and closes socket
+
+[SDL] AndroidSocketConnection -> [SDL] IpcReceiver: Stop()
+note over [SDL] IpcReceiver: Stops receiving thread and closes socket
+
+
+[Java] CommunicationService -> [Java] JavaToNativeAdapter: CloseConnectionWithNative 
+[Java] JavaToNativeAdapter ->[Java] IpcReceiver: Disconnect()
+note over [Java] IpcReceiver: Stops receiving thread and closes socket
+
+[Java] JavaToNativeAdapter ->[Java] IpcSender: Disconnect()
+note over [Java] IpcSender: Stops sending thread and closes socket
+
+
+note over [Java] ClassicBtHandler: Handler is now disonnected from device

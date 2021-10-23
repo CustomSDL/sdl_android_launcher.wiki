@@ -1,0 +1,32 @@
+title Sequence of initial SDL <-> Launcher connection
+
+
+[Java] Main_Activity -> [Java] CommunicationService: StartService()
+note over [Java] Main_Activity: User clicks Start SDL
+[Java] Main_Activity -> [Java] SdlLauncherService: StartService(ACTION_SDL_SERVICE_START)
+[Java] SdlLauncherService->[SDL] Core:Starts SDL
+
+[SDL] Core->[SDL] AndroidTransportAdapter:Init BLE Adapter
+[SDL] AndroidTransportAdapter->[SDL] ControlIpcReceiver: Init BLE Receiver
+note over [SDL] ControlIpcReceiver: By default uses a local sockets
+[SDL] ControlIpcReceiver->[SDL] ControlIpcReceiver: accept()
+
+[SDL] Core->[SDL] AndroidTransportAdapter:Init BT Adapter
+[SDL] AndroidTransportAdapter->[SDL] ControlIpcReceiver: Init BT Receiver
+note over [SDL] ControlIpcReceiver: By default uses a local sockets
+[SDL] ControlIpcReceiver->[SDL] ControlIpcReceiver: accept()
+
+[Java] SdlLauncherService->[Java] Main_Activity:Broadcast(ON_SDL_SERVICE_STARTED)
+note over [Java] Main_Activity: Enables/disables start/stop buttons
+
+
+[Java] Main_Activity -> [Java] CommunicationService: Broadcast(ACTION_CONNECT_ADAPTERS)
+[Java] CommunicationService->[Java] JavaToNativeAdapter:Starts BLE thread
+[Java] JavaToNativeAdapter->[Java] ControlIpcSender:Init BLE connection
+[Java] ControlIpcSender->[SDL] ControlIpcReceiver:Try to connect to control receiver channel
+note over [SDL] ControlIpcReceiver:Listens to incoming BLE control messages
+
+[Java] CommunicationService->[Java] JavaToNativeAdapter:Starts BT thread
+[Java] JavaToNativeAdapter->[Java] ControlIpcSender:Init BT connection
+[Java] ControlIpcSender->[SDL] ControlIpcReceiver:Try to connect to control receiver channel
+note over [SDL] ControlIpcReceiver:Listens to incoming BT control messages

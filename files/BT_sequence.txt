@@ -1,0 +1,89 @@
+title Sequence of Classic BT connection
+
+participant [Java] Main_Activity
+participant [Mobile] App
+
+participant [Java] CommunicationService
+participant [Java] ClassicBtHandler
+participant [Java] JavaToNativeAdapter
+participant [Java] ControlIpcSender
+participant [Java] IpcSender
+
+participant [Java] IpcReceiver
+
+participant [SDL] ControlIpcReceiver
+
+
+participant [SDL] IpcReceiver
+
+participant [SDL] IpcSender
+
+participant [SDL] AndroidTransportAdapter
+participant [SDL] AndroidSocketConnection
+
+
+note over [Java] Main_Activity: Initial sequence was performed
+note over [Java] Main_Activity: Mobile device is paired
+note over [Java] Main_Activity: User clicks Start BT
+
+
+[Java] Main_Activity -> [Java] CommunicationService: Broadcast(ACTION_START_BT)
+
+[Java] CommunicationService -> [Java] ClassicBtHandler: Init
+note over [Java] ClassicBtHandler: State = NONE
+
+[Java] CommunicationService -> [Java] CommunicationService: Broadcast(ACTION_SCAN)
+
+[Java] CommunicationService ->[Java] ClassicBtHandler: DoDiscovery()
+note over [Java] ClassicBtHandler: State = LISTEN
+note over [Java] ClassicBtHandler: Iterates over the list of paired devices
+
+[Java] CommunicationService ->[Java] Main_Activity: Broadcast(ON_DEVICE_SCAN_STARTED)
+note over [Java] Main_Activity: Shows message about started scanning
+
+
+note over [Mobile] App: Listens for incoming BT connections
+
+[Java] ClassicBtHandler ->[Mobile] App: Try to connect
+note over [Java] ClassicBtHandler: State = CONNECTING
+
+[Mobile] App ->[Java] ClassicBtHandler: Connection established
+note over [Java] ClassicBtHandler: State = CONNECTED
+
+note over [Java] ClassicBtHandler: Generates ON_DEVICE_CONNECTED control message
+[Java] ClassicBtHandler ->[Java] CommunicationService: Broadcast(ON_MOBILE_CONTROL_MESSAGE_RECEIVED)
+
+[Java] CommunicationService -> [Java] JavaToNativeAdapter: SendControlMessageToNative 
+
+[Java] JavaToNativeAdapter ->[Java] ControlIpcSender: Write()
+
+[Java] ControlIpcSender ->[SDL] ControlIpcReceiver: Write()
+[SDL] ControlIpcReceiver ->[SDL] AndroidTransportAdapter: SearchDeviceDone()
+
+[SDL] AndroidTransportAdapter -> [SDL] AndroidSocketConnection: Start()
+[SDL] AndroidSocketConnection -> [SDL] IpcReceiver: Run()
+[SDL] IpcReceiver -> [SDL] IpcReceiver: accept()
+
+[SDL] AndroidSocketConnection -> [SDL] IpcSender: Run()
+[SDL] IpcSender -> [Java] IpcReceiver: TryToConnect()
+
+
+
+
+[Java] ClassicBtHandler ->[Java] CommunicationService: ON_PERIPHERAL_READY
+[Java] CommunicationService ->[Java] JavaToNativeAdapter: EstablishConnectionWithNative()
+[Java] JavaToNativeAdapter ->[Java] IpcReceiver: Connect()
+[Java] IpcReceiver -> [Java] IpcReceiver: accept()
+note over [Java] IpcReceiver: Now [SDL] IpcSender client can connect here
+
+[Java] JavaToNativeAdapter ->[Java] IpcSender: Connect()
+[Java] IpcSender ->[SDL] IpcReceiver: TryToConnect()
+note over [SDL] IpcReceiver: Now [Java] IpcSender client can connect here
+
+[Java] JavaToNativeAdapter ->[Java] CommunicationService: Broadcast(ON_NATIVE_READY)
+[Java] CommunicationService ->[Java] JavaToNativeAdapter: ReadMessageFromNative(callback)
+[Java] JavaToNativeAdapter ->[Java] IpcReceiver: Read(callback)
+note over [Java] IpcReceiver: Now receiver has a messages forwarding callback
+
+
+note over [Java] ClassicBtHandler: Handler is ready to work with mobile
