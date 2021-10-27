@@ -21,6 +21,8 @@ To establish BLE communication, you need at least 2 physical devices - one with 
 
 **NOTE 2.** The central device should also have GPS enabled as BLE implementation requires location permissions according to Android API.
 
+**NOTE 3.** BLE connection will be closed if the screen of either device is locked (BLE feature), so make sure that the screen of both devices is unlocked during the BLE connection (this can be specified in Developer settings on the Android device).
+
 The process of connection establishing is described by the following sequence diagram - [sources](files/BLE_sequence.txt)
 ![image](images/BLE_sequence.png)
 
