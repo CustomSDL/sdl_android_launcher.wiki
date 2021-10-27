@@ -27,7 +27,8 @@ The process of connection establishing is described by the following sequence di
 ![image](images/BLE_sequence.png)
 
 #### BLE data flow
-If the connection was successfully established, Launcher can initiate corresponding connection channels in SDL core and perform messages exchange in both directions. This is described by the following sequence diagram - [sources](files/BLE_message_exchange.txt)
+If the connection was successfully established, Launcher can initiate corresponding connection channels in SDL core and perform messages exchange in both directions. As BLE is a low-bandwidth transport, there was used a compression feature to reduce size of messages sent over the BLE connection and improve its performance. More details can be found [here](https://github.com/CustomSDL/sdl_android_launcher/wiki/About-compression-in-BLE-transport). 
+The data exchange flow is described by the following sequence diagram - [sources](files/BLE_message_exchange.txt)
 ![image](images/BLE_message_exchange.png)
 
 #### Finalizing BLE connection
