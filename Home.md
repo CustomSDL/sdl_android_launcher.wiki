@@ -1,4 +1,10 @@
-Here you can find following instructions:
+Here you can find the following general instructions:
+
+* [SDL core start and stop sequences](https://github.com/CustomSDL/sdl_android_launcher/wiki/SDL-core-start-and-stop-sequences)
+* [SDL core BLE sequences and mechanics](https://github.com/CustomSDL/sdl_android_launcher/wiki/SDL-core-BLE-sequences-and-mechanics)
+* [SDL core Classic BT sequences and mechanics](https://github.com/CustomSDL/sdl_android_launcher/wiki/SDL-core-Classic-BT-sequences-and-mechanics)
+
+And few more HowTo's:
 
 * [How to build SDL for Android](https://github.com/CustomSDL/sdl_android_launcher/wiki/How-to-build-SDL-for-Android)
 * [How to run SDL on Android emulator](https://github.com/CustomSDL/sdl_android_launcher/wiki/How-to-run-SDL-on-Android-emulator)
