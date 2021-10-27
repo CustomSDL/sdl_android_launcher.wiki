@@ -1,3 +1,23 @@
+## How to clone Android SDL project properly
+1. Clone `sdl_android_launcher` project to your local folder:
+```
+git clone https://github.com/CustomSDL/sdl_android_launcher.git
+```
+
+2. Change directory to the clonned folder and checkout POC branch:
+```
+git checkout feature/android_sdl_port_poc
+```
+
+3. Recursively download and update all project submodules at this point:
+```
+git submodule update --init --recursive
+```
+
+4. Project is ready to work
+
+
+
 ## How to setup Android Studio properly
 
 1. Check if you have the necessary NDK version (now it should be 21.0.6113669 in your Android SDK folder).
@@ -21,25 +41,6 @@ Note, that this is a one-time action. No need to do it every time.
 5. Open terminal and type `start_android_studio`
 
 6. At this point, your Android Studio will be opened with the all required environment variables set, so gradle will be able to forward them to cmake.
-
-
-## How to clone Android SDL project properly
-1. Clone `sdl_android_launcher` project to your local folder:
-```
-git clone https://github.com/CustomSDL/sdl_android_launcher.git
-```
-
-2. Change directory to the clonned folder and checkout POC branch:
-```
-git checkout feature/android_sdl_port_poc
-```
-
-3. Recursively download and update all project submodules at this point:
-```
-git submodule update --init --recursive
-```
-
-4. Project is ready to work
 
 
 ## How to build Android APK
