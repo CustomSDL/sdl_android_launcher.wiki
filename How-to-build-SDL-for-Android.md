@@ -30,7 +30,8 @@ function start_android_studio {
   export THIRD_PARTY_INSTALL_PREFIX=/home/<usr_name>/android_3rd_party_libs
   export THIRD_PARTY_INSTALL_PREFIX_ARCH=/home/<usr_name>/android_3rd_party_libs
   export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$THIRD_PARTY_INSTALL_PREFIX/lib
-  /home/<path-to-android-studio>/android-studio/bin/studio.sh
+  cd /home/<path-to-android-studio>
+  android-studio # OR for older versions: bin/studio.sh
 }
 ```
 
