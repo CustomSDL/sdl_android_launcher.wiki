@@ -59,6 +59,13 @@ Note, that this is a one-time action. No need to do it every time.
 | arm64_v8a           | arm64_v8a                           | Used mostly in physical devices |
 | universal_build     | x86_64, x86, armeabi_v7a, arm64_v8a | Very large APK, but supported by almost any Android device and emulator |
 
+**NOTE.** In some newer versions of Android Studio there might be not possible to select a certain build variant.
+If you are faced with such an issue, you can make the following workaround for selecting the required architecture:
+- Select `universal_build` in "Active Build Variant"
+- Select the ABI you want to build in "Active ABI" (for example x86)
+- Select the corresponding build variant in in "Active Build Variant" which contains the same ABI (for example x86)
+
+
 3. Run Gradle (`File` --> `Sync Project with Gradle Files`)
 
 4. Make project as usual (`Build` --> `Make Project`)
